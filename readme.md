@@ -1,74 +1,85 @@
-# 💳 Credit Card Fraud Detection & Analysis
+# **Project README: Advanced Credit Card Fraud Detection & Risk Scoring System**
 
-This project focuses on analyzing **credit card transaction data** to identify fraudulent patterns and visualize fraud behavior using **Power BI dashboards**.
+## **Project Overview**
 
----
-
-## 📌 Project Overview
-The objective is to analyze transaction data and create a **fraud monitoring dashboard** that highlights:
-- Fraud trends
-- High-risk transactions
-- Time and amount-based fraud patterns
+This project provides an end-to-end analytical framework for identifying fraudulent credit card transactions within a highly imbalanced dataset (0.17% fraud rate). By integrating **SQL data profiling**, **Python machine learning**, and **interactive data visualization**, the system transforms raw transaction data into a prioritized **Risk Scoring Engine**. The final model achieves an **85.57% Fraud Capture Rate**, successfully isolating suspicious activity while minimizing operational noise.
 
 ---
 
-## 📂 Dataset
-Table used:
-- fraud_analysis_final
+## **Repository Structure**
 
-Key columns:
-- Time
-- Hour
-- Amount
-- is_fraud (0 = Legitimate, 1 = Fraud)
+* **`/SQL_Scripts`**: Contains queries for data auditing, outlier detection, and temporal binning.
+* **`/Python_Notebooks`**: Jupyter notebooks covering EDA, feature engineering, and Isolation Forest modeling.
+* **`/Dashboard`**: High-resolution image and design specifications for the Fraud Monitoring Dashboard.
+* **`/Data`**: Project schema and final processed dataset (`fraud_analysis_final.csv`).
 
 ---
 
-## 🎯 Business Objectives
-- Measure fraud rate and fraud volume
-- Analyze fraud by transaction amount
-- Identify time-based fraud patterns
-- Enable quick fraud monitoring
+## **1. Data Foundation & Auditing (SQL)**
+
+The project begins with a rigorous audit of the 284,807 transactions using SQL to establish a baseline for the model.
+
+* **Class Imbalance Profiling**: SQL aggregations calculated the precise fraud percentage () to guide the choice of evaluation metrics (Recall/Precision over Accuracy).
+* **Outlier Detection**: Using `PERCENTILE_CONT(0.95)`, we identified high-value transactions that deviate significantly from the norm, flagging them for deeper behavioral analysis.
+* **Temporal Binning**: Raw `Time` data (seconds) was transformed into a 24-hour cycle using modular arithmetic to identify high-risk time windows.
 
 ---
 
-## 🛠 Tools & Technologies
-- Power BI
-- DAX
-- Excel / Python (for preprocessing)
+## **2. Feature Engineering & Preprocessing (Python)**
+
+Raw data was enriched with analyst-focused features to improve the signal-to-noise ratio:
+
+* **Behavioral Velocity**: Implemented a **10-period rolling window** to calculate the mean and standard deviation of transaction amounts, detecting sudden "spending sprees."
+* **Amount Segmentation**: Transactions were bucketed into six categories (from "Very Low" to "Extreme") to analyze fraud intensity across different ticket sizes.
+* **Time Normalization**: Engineered an `Hour` feature and applied **MinMaxScaler** to ensure that time and amount were on the same scale as the PCA-transformed variables ().
+* **Safe Handling**: Implemented robust NaN handling and numeric-only data cleaning to ensure pipeline stability.
 
 ---
 
-## 📈 Key Metrics
-- Total Transactions
-- Fraudulent Transactions
-- Fraud Percentage
-- Average Fraud Amount
-- Hour-wise Fraud Count
+## **3. Anomaly Detection Engine**
+
+The core of the detection system is the **Isolation Forest** algorithm.
+
+* **Unsupervised Logic**: Unlike standard classifiers, the Isolation Forest isolates anomalies by randomly splitting features. Fraudulent cases are isolated much faster than legitimate ones due to their distinct characteristics.
+* **Continuous Risk Scoring**: The model generates a `Risk_Score` for every transaction. This allows the business to rank transactions from most to least suspicious.
+* **Statistical Backstopping**: We combined the ML score with **Z-Scores** and **IQR** anomalies to create a "Final Risk Flag," reducing the likelihood of single-source errors.
 
 ---
 
-## 📊 Dashboard Features
-- Fraud vs non-fraud transaction comparison
-- Hour-wise fraud distribution
-- Amount-based fraud analysis
-- High-risk transaction indicators
-- Trend analysis over time
+## **4. Dashboard & Business Insights**
+
+The final dashboard translates complex technical results into actionable business intelligence:
+
+* **Key KPIs**: Real-time tracking of Total Transactions (285K), Average Fraud Amount ($122.21), and Fraud Capture % (85.57%).
+* **The Early Morning Spike**: Visualization of fraud rates by hour revealed a massive spike at **Hour 2 (1.71%)**, identifying a critical window for automated security triggers.
+* **Risk Bucket Analysis**: Bar charts prove that the Isolation Forest successfully concentrates fraud into the highest risk deciles, allowing investigators to focus on the top 10% of flags.
 
 ---
 
-## 🔍 Key Insights
-- Fraud occurs more frequently during specific hours
-- Fraudulent transactions cluster in certain amount ranges
-- Fraud volume is low, but financial impact is high
-- Time-based monitoring improves fraud detection
+## **5. Results & Performance**
+
+* **Recall (Fraud Capture)**: 85.57%
+* **Average Fraud Value**: $122.21 per incident.
+* **Top Risk Decile Concentration**: Over 80% of fraud cases are captured within the top 20% of risk-scored transactions.
 
 ---
 
-## 📌 Outcome
-This project showcases **risk analytics, fraud analysis, and dashboard-driven insights**, relevant for **banking and fintech analytics roles**.
+## **6. How to Use This Project**
+
+1. **Run SQL Scripts**: Execute the scripts in your database to profile the class imbalance and identify initial outliers.
+2. **Process Python Notebooks**: Run the preprocessing and modeling blocks to generate the `Risk_Score` and `Anomaly_Flag`.
+3. **Analyze the Dashboard**: Use the visual insights to determine the best thresholds for "Step-up Authentication" (e.g., blocking high-value transactions during Hour 2).
 
 ---
 
-## 👤 Author
-Twarit Nigam
+## **7. Future Enhancements**
+
+* **Live API Integration**: Deploying the Python scoring logic as a real-time microservice.
+* **Hybrid Modeling**: Combining the unsupervised Isolation Forest with a supervised XGBoost model for even higher precision.
+* **Real-time Retraining**: Implementing a feedback loop where manual review outcomes are used to retrain the model.
+
+---
+
+**Project Developed by:** [Twarit Nigam]
+
+**Tools used:** SQL, Python (Pandas, Scikit-Learn, Seaborn), Dashboarding Software.
